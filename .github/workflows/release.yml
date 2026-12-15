@@ -33,7 +33,7 @@ jobs:
       - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
-            'platforms;android-37' \
+            'platforms;android-37.0' \
             'build-tools;36.0.0' \
             'platform-tools' \
             'ndk;28.2.13676358'
