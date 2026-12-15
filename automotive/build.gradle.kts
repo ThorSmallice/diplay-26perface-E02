@@ -1,7 +1,25 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+val localReleaseSigningProperties = Properties().apply {
+    rootProject.file(".private/release-signing.properties")
+        .takeIf { it.isFile }
+        ?.inputStream()
+        ?.use { load(it) }
+}
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+    ?: rootProject.file(".private/release-signing.jks")
+        .takeIf { it.isFile }
+        ?.absolutePath
+    ?: "missing-release-keystore.jks"
+
+fun releaseSigningValue(environmentName: String, propertyName: String): String =
+    providers.environmentVariable(environmentName).orNull
+        ?: localReleaseSigningProperties.getProperty(propertyName, "")
 
 android {
     namespace = "com.shilapi.xcertplay"
@@ -10,23 +28,20 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shilapi.xcertplay"
+        applicationId = "com.shihab.diplay.automotive"
         minSdk = 28
         targetSdk = 37
-        versionCode = 1201
-        versionName = "1.2.1"
+        versionCode = 1
+        versionName = "1.0.0-beta"
 
     }
 
     signingConfigs {
         create("release") {
-            storeFile = file(
-                providers.environmentVariable("ANDROID_KEYSTORE_PATH")
-                    .getOrElse("missing-release-keystore.jks"),
-            )
-            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").getOrElse("")
-            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").getOrElse("")
-            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").getOrElse("")
+            storeFile = file(releaseKeystorePath)
+            storePassword = releaseSigningValue("ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = releaseSigningValue("ANDROID_KEY_ALIAS", "ANDROID_KEY_ALIAS")
+            keyPassword = releaseSigningValue("ANDROID_KEY_PASSWORD", "ANDROID_KEY_PASSWORD")
         }
     }
 

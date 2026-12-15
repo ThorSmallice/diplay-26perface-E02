@@ -141,8 +141,18 @@ Different signing keys cannot update the same installed application.
 
 ## Build a release APK
 
-Prepare the runtime assets as described in the car-test procedure.
-Set these environment variables locally:
+For local release builds, Gradle automatically uses the ignored
+`.private/release-signing.jks` and `.private/release-signing.properties` files
+when they exist. The properties file contains the signing alias and passwords.
+GitHub Actions supplies the same values as environment variables, which take
+precedence over the local files. Do not commit either file.
+
+The mobile app automatically includes the local `asset/offline-mfi` identity
+when both required files are present. `DIPLAY_AUTH_ASSETS_DIR` can override that
+directory for a local build. Public source checkouts do not contain these
+ignored local files.
+
+You can override local signing values with these environment variables:
 
 | Variable | Value |
 | --- | --- |
@@ -151,6 +161,8 @@ Set these environment variables locally:
 | `ANDROID_KEYSTORE_PASSWORD` | Keystore password |
 | `ANDROID_KEY_ALIAS` | Signing key alias |
 | `ANDROID_KEY_PASSWORD` | Signing key password |
+
+The Android release alias for this project is `diplay.perface.E02`.
 
 Keep the keystore and passwords outside Git.
 Run the release checks and build:
@@ -181,7 +193,7 @@ The [release workflow](../.github/workflows/release.yml) builds and publishes th
 
 `DIPLAY_ANDROID_CERT_SHA256` must identify the intended release certificate using its SHA-256 fingerprint. The workflow verifies the mobile and Automotive APKs against this explicitly configured fingerprint before publishing. It fails if the signing secrets are missing, the fingerprint is malformed, or the APKs have a different signer. This configuration does not imply access to upstream DiPlay's signing key; use the same actual signing identity as the installed app to preserve in-place updates.
 
-The public standalone beta requires both `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64`. The workflow fails if either is missing, reads them only from Actions secrets, and includes them in the mobile APK. The identity can be extracted from the published APK. Source builds remain identity-free unless the developer explicitly supplies local runtime assets.
+The public standalone beta requires both `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64`. The workflow fails if either is missing, reads them only from Actions secrets, and includes them in the mobile APK. The identity can be extracted from the published APK. Public source checkouts remain identity-free because the local runtime assets are ignored.
 
 Run the workflow manually or push a tag matching `v<versionName>` / `diplay-v<versionName>` after the mobile `versionName` has been set to a beta version. The release includes the source archive and SHA-256 checksums. Automated checks do not verify behavior on an E02 head unit.
 

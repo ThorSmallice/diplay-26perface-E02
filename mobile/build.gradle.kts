@@ -1,11 +1,33 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
 
-// Optional local-only input. CI and ordinary source builds contain no accessory identity.
+val localReleaseSigningProperties = Properties().apply {
+    rootProject.file(".private/release-signing.properties")
+        .takeIf { it.isFile }
+        ?.inputStream()
+        ?.use { load(it) }
+}
+val releaseKeystorePath = providers.environmentVariable("ANDROID_KEYSTORE_PATH").orNull
+    ?: rootProject.file(".private/release-signing.jks")
+        .takeIf { it.isFile }
+        ?.absolutePath
+    ?: "missing-release-keystore.jks"
+
+fun releaseSigningValue(environmentName: String, propertyName: String): String =
+    providers.environmentVariable(environmentName).orNull
+        ?: localReleaseSigningProperties.getProperty(propertyName, "")
+
+// Local checkouts may use ignored runtime assets; public source checkouts stay identity-free.
 val localAuthenticationAssets = providers.environmentVariable("DIPLAY_AUTH_ASSETS_DIR")
     .orNull?.let { file(it).canonicalFile }
+    ?: rootProject.file("asset").takeIf { assetsRoot ->
+        listOf("offline-mfi/identity.pk8", "offline-mfi/certificate.p7b")
+            .all { assetsRoot.resolve(it).let { asset -> asset.isFile && asset.length() > 0L } }
+    }?.canonicalFile
 
 android {
     namespace = "com.shilapi.xcertplay"
@@ -17,8 +39,8 @@ android {
         applicationId = "com.shihab.diplay"
         minSdk = 24
         targetSdk = 37
-        versionCode = 42
-        versionName = "0.2.23-beta"
+        versionCode = 1
+        versionName = "1.0.0-beta"
 
     }
 
@@ -27,13 +49,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file(
-                providers.environmentVariable("ANDROID_KEYSTORE_PATH")
-                    .getOrElse("missing-release-keystore.jks"),
-            )
-            storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").getOrElse("")
-            keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").getOrElse("")
-            keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").getOrElse("")
+            storeFile = file(releaseKeystorePath)
+            storePassword = releaseSigningValue("ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEYSTORE_PASSWORD")
+            keyAlias = releaseSigningValue("ANDROID_KEY_ALIAS", "ANDROID_KEY_ALIAS")
+            keyPassword = releaseSigningValue("ANDROID_KEY_PASSWORD", "ANDROID_KEY_PASSWORD")
         }
     }
 
@@ -98,14 +117,14 @@ val rejectBundledCredentials by tasks.registering {
 }
 tasks.named("preBuild") { dependsOn(rejectBundledCredentials) }
 
-// Car-test packages must be standalone. Keep ordinary source/CI builds identity-free.
+// Car-test packages must include the local identity when available; public checkouts stay clean.
 val verifyStandaloneAuthentication by tasks.registering {
     group = "verification"
-    description = "Require the explicit runtime authentication input for a standalone car-test APK."
+    description = "Require runtime authentication files for a standalone car-test APK."
     val directory = localAuthenticationAssets
     doLast {
         check(directory != null) {
-            "Standalone car builds require DIPLAY_AUTH_ASSETS_DIR; assembleDebug alone is source-only."
+            "Standalone car builds require local asset/offline-mfi files or DIPLAY_AUTH_ASSETS_DIR."
         }
         check(listOf("identity.pk8", "certificate.p7b").all {
             directory.resolve("offline-mfi/$it").let { file -> file.isFile && file.length() > 0 }
