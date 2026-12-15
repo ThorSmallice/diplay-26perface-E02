@@ -28,7 +28,7 @@ Use the module name in each build command to select the required application.
 Install these tools:
 
 - JDK 25.
-- Android SDK Platform 37 (`platforms;android-37.0`).
+- Android SDK Platform 37 (`platforms;android-37`).
 - Android SDK Build-Tools 36.0.0.
 - Android SDK Platform-Tools.
 - Android NDK 28.2.13676358.
