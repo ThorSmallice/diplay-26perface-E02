@@ -33,7 +33,7 @@ On Windows, use `gradlew.bat :mobile:assembleDebug`. The output is `mobile/build
   :mobile:assembleDebug :automotive:assembleDebug :home:assembleDebug :maphost:assembleDebug
 ```
 
-See [Build DiPlay](docs/BUILD.md) for Android Studio, standalone-car and signed-release instructions. Release signing credentials and any runtime authentication assets must be supplied outside the source tree. GitHub Actions source builds do not receive either. See the [Android verification](.github/workflows/android.yml) and [beta release](.github/workflows/release.yml) workflows for the required repository secrets and checks.
+See [Build DiPlay](docs/BUILD.md) for Android Studio, standalone-car and signed-release instructions. Release signing credentials and runtime authentication assets are supplied to GitHub Actions as repository secrets; source builds do not receive them. The public standalone beta APK contains the separately licensed, extractable runtime identity. See the [Android verification](.github/workflows/android.yml) and [beta release](.github/workflows/release.yml) workflows for the required secrets and checks.
 
 ## License and notices
 

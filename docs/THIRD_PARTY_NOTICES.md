@@ -58,7 +58,7 @@ Concentus uses the Opus BSD-style license. The full copyright notices, redistrib
 
 ## Experimental authentication data
 
-Runtime accessory authentication data are not project source code and are not covered by AGPL-3.0. The source tree and source-only CI builds exclude these files. The release workflow accepts them only through the separate `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64` repository Actions secrets; it does not read the developer's local `asset/offline-mfi` directory. If explicitly provisioned, the resulting APK contains an extractable authentication identity. Its provenance, continued acceptance by iOS and suitability for general distribution are unresolved; it is not an Apple-issued identity for this project. The Android APK-signing key is separate and is never packaged.
+Runtime accessory authentication data are not project source code and are not covered by AGPL-3.0. The source tree and source-only CI builds exclude these files. For the authorized public beta, the release workflow requires `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64` as repository Actions secrets; it reads neither file from the developer's local `asset/offline-mfi` directory. The resulting mobile APK contains an extractable identity. Its provenance, continued acceptance by iOS and suitability for general distribution are unresolved; it is not an Apple-issued identity for this project. The Android APK-signing key is separate and is never packaged.
 
 ## Download website
 

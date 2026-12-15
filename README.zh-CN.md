@@ -33,7 +33,7 @@ Windows 使用 `gradlew.bat :mobile:assembleDebug`。APK 输出在 `mobile/build
   :mobile:assembleDebug :automotive:assembleDebug :home:assembleDebug :maphost:assembleDebug
 ```
 
-Android Studio、独立车机测试包和正式签名构建说明见[构建指南](docs/BUILD.md)。签名密钥和任何运行时认证材料必须从源码树之外提供。GitHub Actions 源码构建不会取得这些材料；发布工作流使用单独配置的仓库 Secrets，见 [Android 验证流水线](.github/workflows/android.yml)和 [Beta 发布流水线](.github/workflows/release.yml)。
+Android Studio、独立车机测试包和正式签名构建说明见[构建指南](docs/BUILD.md)。签名密钥和运行时认证材料通过 GitHub Actions 仓库 Secrets 提供；源码构建不会取得这些材料。公开 standalone beta APK 会包含可提取的独立授权运行时身份。所需密钥及检查见 [Android 验证流水线](.github/workflows/android.yml)和 [Beta 发布流水线](.github/workflows/release.yml)。
 
 ## 许可证
 

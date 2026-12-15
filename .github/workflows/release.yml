@@ -15,6 +15,9 @@ jobs:
     name: Build and publish signed beta
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git for SHA-256 repositories
+        run: git config --global init.defaultObjectFormat sha256
+
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -106,25 +109,19 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/diplay-release.jks"
           test -s "$RUNNER_TEMP/diplay-release.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/diplay-release.jks" >> "$GITHUB_ENV"
-          if [[ -n "$MFI_IDENTITY_BASE64" || -n "$MFI_CERTIFICATE_BASE64" ]]; then
-            [[ -n "$MFI_IDENTITY_BASE64" && -n "$MFI_CERTIFICATE_BASE64" ]] || {
-              echo 'Set both optional MFi Actions secrets or leave both unset.' >&2
-              exit 1
-            }
-            mkdir -p "$RUNNER_TEMP/diplay-auth/offline-mfi"
-            printf '%s' "$MFI_IDENTITY_BASE64" | base64 --decode > "$RUNNER_TEMP/diplay-auth/offline-mfi/identity.pk8"
-            printf '%s' "$MFI_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/diplay-auth/offline-mfi/certificate.p7b"
-            test -s "$RUNNER_TEMP/diplay-auth/offline-mfi/identity.pk8"
-            test -s "$RUNNER_TEMP/diplay-auth/offline-mfi/certificate.p7b"
-            echo "DIPLAY_AUTH_ASSETS_DIR=$RUNNER_TEMP/diplay-auth" >> "$GITHUB_ENV"
-            echo "assets_dir=$RUNNER_TEMP/diplay-auth" >> "$GITHUB_OUTPUT"
-            echo 'included=true' >> "$GITHUB_OUTPUT"
-            echo 'Runtime CarPlay authentication assets were explicitly supplied and will be included in the mobile APK.' >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo 'assets_dir=' >> "$GITHUB_OUTPUT"
-            echo 'included=false' >> "$GITHUB_OUTPUT"
-            echo 'No runtime CarPlay authentication assets were supplied. The signed APK will require a separately provisioned compatible identity before standalone use.' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          [[ -n "$MFI_IDENTITY_BASE64" && -n "$MFI_CERTIFICATE_BASE64" ]] || {
+            echo 'Both MFi Actions secrets are required for this standalone beta release.' >&2
+            exit 1
+          }
+          mkdir -p "$RUNNER_TEMP/diplay-auth/offline-mfi"
+          printf '%s' "$MFI_IDENTITY_BASE64" | base64 --decode > "$RUNNER_TEMP/diplay-auth/offline-mfi/identity.pk8"
+          printf '%s' "$MFI_CERTIFICATE_BASE64" | base64 --decode > "$RUNNER_TEMP/diplay-auth/offline-mfi/certificate.p7b"
+          test -s "$RUNNER_TEMP/diplay-auth/offline-mfi/identity.pk8"
+          test -s "$RUNNER_TEMP/diplay-auth/offline-mfi/certificate.p7b"
+          echo "DIPLAY_AUTH_ASSETS_DIR=$RUNNER_TEMP/diplay-auth" >> "$GITHUB_ENV"
+          echo "assets_dir=$RUNNER_TEMP/diplay-auth" >> "$GITHUB_OUTPUT"
+          echo 'included=true' >> "$GITHUB_OUTPUT"
+          echo 'The authorized runtime CarPlay authentication assets will be included in the public mobile APK and are extractable.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Test and build signed applications
         env:

@@ -181,7 +181,7 @@ The [release workflow](../.github/workflows/release.yml) builds and publishes th
 
 `DIPLAY_ANDROID_CERT_SHA256` must identify the intended release certificate using its SHA-256 fingerprint. The workflow verifies the mobile and Automotive APKs against this explicitly configured fingerprint before publishing. It fails if the signing secrets are missing, the fingerprint is malformed, or the APKs have a different signer. This configuration does not imply access to upstream DiPlay's signing key; use the same actual signing identity as the installed app to preserve in-place updates.
 
-Runtime CarPlay authentication is optional and requires both `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64`. If neither is configured, the signed APK is published without those assets and cannot authenticate a standalone CarPlay session by itself; supplying only one secret fails the workflow. The workflow never reads the local `asset/offline-mfi` directory. If explicitly supplied, the identity becomes extractable from the published APK.
+The public standalone beta requires both `DIPLAY_MFI_IDENTITY_PK8_BASE64` and `DIPLAY_MFI_CERTIFICATE_P7B_BASE64`. The workflow fails if either is missing, reads them only from Actions secrets, and includes them in the mobile APK. The identity can be extracted from the published APK. Source builds remain identity-free unless the developer explicitly supplies local runtime assets.
 
 Run the workflow manually or push a tag matching `v<versionName>` / `diplay-v<versionName>` after the mobile `versionName` has been set to a beta version. The release includes the source archive and SHA-256 checksums. Automated checks do not verify behavior on an E02 head unit.
 
